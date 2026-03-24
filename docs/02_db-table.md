@@ -61,6 +61,174 @@ companies
         - date
 ```
 
+# RLS ポリシー
+
+全テーブルで RLS を有効化する。
+
+```sql
+alter table companies enable row level security;
+alter table departments enable row level security;
+alter table profiles enable row level security;
+alter table company_users enable row level security;
+alter table monthly_data enable row level security;
+
+-- ======================
+-- companies
+-- ======================
+-- admin: 自 company のみ
+create policy "admins can view own company"
+  on companies for select
+  using (
+    exists (
+      select 1 from company_users
+      where company_users.user_id = auth.uid()
+        and company_users.company_id = companies.id
+        and company_users.role = 'admin'
+    )
+  );
+
+-- system_admin: 全 company
+create policy "system_admin can view all companies"
+  on companies for select
+  using (
+    exists (
+      select 1 from company_users
+      where company_users.user_id = auth.uid()
+        and company_users.role = 'system_admin'
+    )
+  );
+
+-- ======================
+-- departments
+-- ======================
+-- admin: 自 company 内の部署
+create policy "admins can view own company departments"
+  on departments for select
+  using (
+    exists (
+      select 1 from company_users
+      where company_users.user_id = auth.uid()
+        and company_users.company_id = departments.company_id
+        and company_users.role = 'admin'
+    )
+  );
+
+-- system_admin: 全部署
+create policy "system_admin can view all departments"
+  on departments for select
+  using (
+    exists (
+      select 1 from company_users
+      where company_users.user_id = auth.uid()
+        and company_users.role = 'system_admin'
+    )
+  );
+
+-- ======================
+-- profiles
+-- ======================
+-- member: 自分のプロフィールのみ
+create policy "users can view own profile"
+  on profiles for select
+  using (id = auth.uid());
+
+-- admin: 自 company 内の全プロフィール
+create policy "admins can view own company profiles"
+  on profiles for select
+  using (
+    exists (
+      select 1 from company_users
+      where company_users.user_id = auth.uid()
+        and company_users.company_id = profiles.company_id
+        and company_users.role = 'admin'
+    )
+  );
+
+-- system_admin: 全プロフィール
+create policy "system_admin can view all profiles"
+  on profiles for select
+  using (
+    exists (
+      select 1 from company_users
+      where company_users.user_id = auth.uid()
+        and company_users.role = 'system_admin'
+    )
+  );
+
+-- ======================
+-- company_users
+-- ======================
+-- member: 自分の所属情報のみ
+create policy "users can view own membership"
+  on company_users for select
+  using (user_id = auth.uid());
+
+-- admin: 自 company 内の全所属情報
+create policy "admins can view own company members"
+  on company_users for select
+  using (
+    exists (
+      select 1 from company_users cu
+      where cu.user_id = auth.uid()
+        and cu.company_id = company_users.company_id
+        and cu.role = 'admin'
+    )
+  );
+
+-- system_admin: 全所属情報
+create policy "system_admin can view all memberships"
+  on company_users for select
+  using (
+    exists (
+      select 1 from company_users cu
+      where cu.user_id = auth.uid()
+        and cu.role = 'system_admin'
+    )
+  );
+
+-- ======================
+-- monthly_data
+-- ======================
+-- member: 自分のデータのみ
+create policy "members can view own data"
+  on monthly_data for select
+  using (user_id = auth.uid());
+
+-- admin: 自 company 内の全データ
+create policy "admins can view own company data"
+  on monthly_data for select
+  using (
+    exists (
+      select 1 from company_users
+      where company_users.user_id = auth.uid()
+        and company_users.company_id = monthly_data.company_id
+        and company_users.role = 'admin'
+    )
+  );
+
+-- system_admin: 全データ
+create policy "system_admin can view all data"
+  on monthly_data for select
+  using (
+    exists (
+      select 1 from company_users
+      where company_users.user_id = auth.uid()
+        and company_users.role = 'system_admin'
+    )
+  );
+
+-- system_admin のみ INSERT 可能（CSV 入稿用）
+create policy "system_admin can insert data"
+  on monthly_data for insert
+  with check (
+    exists (
+      select 1 from company_users
+      where company_users.user_id = auth.uid()
+        and company_users.role = 'system_admin'
+    )
+  );
+```
+
 # ポイント
 
 - `monthly_data.company_id` は profiles 経由でも取れるが、RLS のフィルタ用に直接持たせている（competency-cloud の acts_as_tenant と同じ発想）
