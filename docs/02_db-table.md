@@ -163,28 +163,9 @@ create policy "users can view own membership"
   on company_users for select
   using (user_id = auth.uid());
 
--- admin: 自 company 内の全所属情報
-create policy "admins can view own company members"
-  on company_users for select
-  using (
-    exists (
-      select 1 from company_users cu
-      where cu.user_id = auth.uid()
-        and cu.company_id = company_users.company_id
-        and cu.role = 'admin'
-    )
-  );
-
--- system_admin: 全所属情報
-create policy "system_admin can view all memberships"
-  on company_users for select
-  using (
-    exists (
-      select 1 from company_users cu
-      where cu.user_id = auth.uid()
-        and cu.role = 'system_admin'
-    )
-  );
+-- NOTE: admin/system_admin 用のポリシーは company_users が自身を参照して
+-- 無限再帰になるため定義しない。将来ユーザ管理画面で必要になったら
+-- security_definer 関数を使って RLS をバイパスするヘルパーを作る。
 
 -- ======================
 -- monthly_data
