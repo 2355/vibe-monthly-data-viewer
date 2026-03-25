@@ -1,0 +1,35 @@
+import { describe, it, expect, vi } from "vitest";
+import { getCompanyUser } from "./companyUserRepository";
+
+function createMockClient(data: unknown, error: unknown = null) {
+  return {
+    from: vi.fn().mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          single: vi.fn().mockResolvedValue({ data, error }),
+        }),
+      }),
+    }),
+  } as never;
+}
+
+describe("getCompanyUser", () => {
+  it("ユーザの company_id と role を返す", async () => {
+    const mockData = {
+      company_id: "company-1",
+      role: "admin",
+    };
+
+    const client = createMockClient(mockData);
+    const result = await getCompanyUser(client, "user-1");
+
+    expect(result).toEqual(mockData);
+    expect(client.from).toHaveBeenCalledWith("company_users");
+  });
+
+  it("エラー時は例外を投げる", async () => {
+    const client = createMockClient(null, { message: "not found" });
+
+    await expect(getCompanyUser(client, "user-1")).rejects.toThrow("not found");
+  });
+});

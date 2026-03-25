@@ -1,5 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
-import { getMonthlyDataByUser } from "./monthlyDataRepository";
+import {
+  getMonthlyDataByUser,
+  getMonthlyDataByDepartment,
+} from "./monthlyDataRepository";
 
 function createMockClient(data: unknown[], error: unknown = null) {
   return {
@@ -52,5 +55,36 @@ describe("getMonthlyDataByUser", () => {
     await expect(getMonthlyDataByUser(client, "user-1")).rejects.toThrow(
       "DB error"
     );
+  });
+});
+
+describe("getMonthlyDataByDepartment", () => {
+  function createRpcMockClient(data: unknown[], error: unknown = null) {
+    return {
+      rpc: vi.fn().mockResolvedValue({ data, error }),
+    } as never;
+  }
+
+  it("department の合算データを返す", async () => {
+    const mockData = [
+      { name: "売上", target: 9000, actual: 7700, date: "2026-01-01" },
+      { name: "客単価", target: 180, actual: 155, date: "2026-01-01" },
+    ];
+
+    const client = createRpcMockClient(mockData);
+    const result = await getMonthlyDataByDepartment(client, "dept-1");
+
+    expect(result).toEqual(mockData);
+    expect(client.rpc).toHaveBeenCalledWith("get_monthly_data_by_department", {
+      dept_id: "dept-1",
+    });
+  });
+
+  it("エラー時は例外を投げる", async () => {
+    const client = createRpcMockClient([], { message: "DB error" });
+
+    await expect(
+      getMonthlyDataByDepartment(client, "dept-1")
+    ).rejects.toThrow("DB error");
   });
 });

@@ -14,3 +14,16 @@ export async function getMonthlyDataByUser(
   if (error) throw new Error(error.message);
   return data ?? [];
 }
+
+export async function getMonthlyDataByDepartment(
+  client: SupabaseClient<Database>,
+  departmentId: string
+) {
+  const { data, error } = await client.rpc(
+    "get_monthly_data_by_department",
+    { dept_id: departmentId }
+  );
+
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}

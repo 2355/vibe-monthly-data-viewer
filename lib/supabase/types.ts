@@ -163,7 +163,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_monthly_data_by_department: {
+        Args: { dept_id: string }
+        Returns: {
+          actual: number
+          date: string
+          name: string
+          target: number
+        }[]
+      }
     }
     Enums: {
       user_role: "system_admin" | "admin" | "member"

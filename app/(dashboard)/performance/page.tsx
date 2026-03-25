@@ -3,7 +3,6 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/infra/db/profileRepository";
 import { getMonthlyDataByUser } from "@/infra/db/monthlyDataRepository";
 import { PerformanceDashboard } from "./_components/PerformanceDashboard/PerformanceDashboard";
-import { LogoutButton } from "./_components/LogoutButton/LogoutButton";
 
 export default async function PerformancePage() {
   const supabase = await createClient();
@@ -18,10 +17,9 @@ export default async function PerformancePage() {
 
   return (
     <div className="mx-auto max-w-4xl p-6">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{profile.name} さんの個人成果</h1>
-        <LogoutButton />
-      </div>
+      <h1 className="mb-6 text-2xl font-bold">
+        {profile.name} さんの個人成果
+      </h1>
       <PerformanceDashboard data={monthlyData} />
     </div>
   );
