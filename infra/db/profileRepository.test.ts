@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { getProfile } from "./profileRepository";
+import { getProfile, getProfilesByCompany } from "./profileRepository";
 
 function createMockClient(data: unknown, error: unknown = null) {
   return {
@@ -33,5 +33,38 @@ describe("getProfile", () => {
     const client = createMockClient(null, { message: "not found" });
 
     await expect(getProfile(client, "user-1")).rejects.toThrow("not found");
+  });
+});
+
+describe("getProfilesByCompany", () => {
+  function createListMockClient(data: unknown[], error: unknown = null) {
+    return {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockResolvedValue({ data, error }),
+        }),
+      }),
+    } as never;
+  }
+
+  it("company 内の全プロフィールを返す", async () => {
+    const mockData = [
+      { id: "user-1", name: "田中太郎" },
+      { id: "user-2", name: "鈴木花子" },
+    ];
+
+    const client = createListMockClient(mockData);
+    const result = await getProfilesByCompany(client, "company-1");
+
+    expect(result).toEqual(mockData);
+    expect(client.from).toHaveBeenCalledWith("profiles");
+  });
+
+  it("エラー時は例外を投げる", async () => {
+    const client = createListMockClient([], { message: "DB error" });
+
+    await expect(getProfilesByCompany(client, "company-1")).rejects.toThrow(
+      "DB error"
+    );
   });
 });

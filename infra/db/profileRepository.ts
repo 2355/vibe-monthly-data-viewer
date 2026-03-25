@@ -14,3 +14,16 @@ export async function getProfile(
   if (error) throw new Error(error.message);
   return data;
 }
+
+export async function getProfilesByCompany(
+  client: SupabaseClient<Database>,
+  companyId: string
+) {
+  const { data, error } = await client
+    .from("profiles")
+    .select("id, name")
+    .eq("company_id", companyId);
+
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
