@@ -25,11 +25,11 @@ type Props = {
 const chartConfig = {
   target: {
     label: "目標",
-    color: "hsl(var(--chart-1))",
+    color: "#4f86c6",
   },
   actual: {
     label: "実績",
-    color: "hsl(var(--chart-2))",
+    color: "#48a67b",
   },
 } satisfies ChartConfig;
 
