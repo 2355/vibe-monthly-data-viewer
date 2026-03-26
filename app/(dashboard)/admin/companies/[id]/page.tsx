@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect, forbidden } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -28,12 +29,24 @@ export default async function CompanyDetailPage({
 
   // admin クライアントで RLS バイパスして他 company のデータを取得
   const adminClient = createAdminClient();
+  const { data: company } = await adminClient
+    .from("companies")
+    .select("name")
+    .eq("id", companyId)
+    .single();
   const departments = await getDepartmentsByCompany(adminClient, companyId);
   const users = await getProfilesWithRoleByCompany(adminClient, companyId);
 
   return (
     <div className="mx-auto max-w-4xl p-6">
-      <h1 className="mb-6 text-2xl font-bold">テナント詳細</h1>
+      <nav className="mb-4 text-sm text-muted-foreground">
+        <Link href="/admin/companies" className="hover:underline">
+          テナント管理
+        </Link>
+        <span className="mx-1">/</span>
+        <span className="text-foreground">{company?.name}</span>
+      </nav>
+      <h1 className="mb-6 text-2xl font-bold">{company?.name ?? "テナント詳細"}</h1>
       <div className="flex flex-col gap-8">
         <DepartmentSection companyId={companyId} departments={departments} />
         <UserSection
