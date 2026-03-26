@@ -21,3 +21,17 @@ export async function createCompany(
   if (error) throw new Error(error.message);
   return data;
 }
+
+export async function getCompanyByName(
+  client: SupabaseClient<Database>,
+  name: string
+) {
+  const { data, error } = await client
+    .from("companies")
+    .select("id, name")
+    .eq("name", name)
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}

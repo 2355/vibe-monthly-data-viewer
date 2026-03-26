@@ -1,5 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
-import { getAllCompanies, createCompany } from "./companyRepository";
+import {
+  getAllCompanies,
+  createCompany,
+  getCompanyByName,
+} from "./companyRepository";
 
 function createMockClient(data: unknown[], error: unknown = null) {
   return {
@@ -57,6 +61,36 @@ describe("createCompany", () => {
 
     await expect(createCompany(client, "テスト社")).rejects.toThrow(
       "insert error"
+    );
+  });
+});
+
+describe("getCompanyByName", () => {
+  function createSelectMockClient(data: unknown, error: unknown = null) {
+    return {
+      from: vi.fn().mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            single: vi.fn().mockResolvedValue({ data, error }),
+          }),
+        }),
+      }),
+    } as never;
+  }
+
+  it("名前で company を返す", async () => {
+    const mockData = { id: "company-1", name: "デモ株式会社" };
+    const client = createSelectMockClient(mockData);
+    const result = await getCompanyByName(client, "デモ株式会社");
+
+    expect(result).toEqual(mockData);
+  });
+
+  it("エラー時は例外を投げる", async () => {
+    const client = createSelectMockClient(null, { message: "not found" });
+
+    await expect(getCompanyByName(client, "存在しない会社")).rejects.toThrow(
+      "not found"
     );
   });
 });

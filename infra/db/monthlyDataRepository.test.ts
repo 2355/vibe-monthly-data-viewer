@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import {
   getMonthlyDataByUser,
   getMonthlyDataByDepartment,
+  upsertMonthlyData,
 } from "./monthlyDataRepository";
 
 function createMockClient(data: unknown[], error: unknown = null) {
@@ -86,5 +87,40 @@ describe("getMonthlyDataByDepartment", () => {
     await expect(
       getMonthlyDataByDepartment(client, "dept-1")
     ).rejects.toThrow("DB error");
+  });
+});
+
+describe("upsertMonthlyData", () => {
+  function createUpsertMockClient(error: unknown = null) {
+    return {
+      from: vi.fn().mockReturnValue({
+        upsert: vi.fn().mockResolvedValue({ error }),
+      }),
+    } as never;
+  }
+
+  it("データを UPSERT する", async () => {
+    const client = createUpsertMockClient();
+    const rows = [
+      {
+        company_id: "company-1",
+        user_id: "user-1",
+        name: "売上",
+        target: 5000,
+        actual: 4200,
+        date: "2026-01-01",
+      },
+    ];
+
+    await upsertMonthlyData(client, rows);
+    expect(client.from).toHaveBeenCalledWith("monthly_data");
+  });
+
+  it("エラー時は例外を投げる", async () => {
+    const client = createUpsertMockClient({ message: "upsert error" });
+
+    await expect(upsertMonthlyData(client, [])).rejects.toThrow(
+      "upsert error"
+    );
   });
 });

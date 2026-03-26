@@ -10,6 +10,7 @@ type Props = {
 const navItems = [
   { href: "/performance", label: "個人成果", roles: ["system_admin", "admin", "member"] },
   { href: "/store-performance", label: "店舗成果", roles: ["system_admin", "admin"] },
+  { href: "/data-import", label: "データ入稿", roles: ["system_admin", "admin"] },
   { href: "/admin/companies", label: "管理", roles: ["system_admin"] },
 ];
 
