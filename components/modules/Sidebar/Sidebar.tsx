@@ -10,6 +10,7 @@ type Props = {
 const navItems = [
   { href: "/performance", label: "個人成果", roles: ["system_admin", "admin", "member"] },
   { href: "/store-performance", label: "店舗成果", roles: ["system_admin", "admin"] },
+  { href: "/admin/companies", label: "管理", roles: ["system_admin"] },
 ];
 
 export function Sidebar({ role }: Props) {
@@ -25,7 +26,7 @@ export function Sidebar({ role }: Props) {
             key={item.href}
             href={item.href}
             className={`rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted ${
-              pathname === item.href
+              pathname.startsWith(item.href)
                 ? "bg-muted font-medium"
                 : "text-muted-foreground"
             }`}

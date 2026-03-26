@@ -1,5 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
-import { getProfile, getProfilesByCompany } from "./profileRepository";
+import {
+  getProfile,
+  getProfilesByCompany,
+  createProfile,
+} from "./profileRepository";
 
 function createMockClient(data: unknown, error: unknown = null) {
   return {
@@ -66,5 +70,40 @@ describe("getProfilesByCompany", () => {
     await expect(getProfilesByCompany(client, "company-1")).rejects.toThrow(
       "DB error"
     );
+  });
+});
+
+describe("createProfile", () => {
+  function createInsertMockClient(error: unknown = null) {
+    return {
+      from: vi.fn().mockReturnValue({
+        insert: vi.fn().mockResolvedValue({ error }),
+      }),
+    } as never;
+  }
+
+  it("profile を作成する", async () => {
+    const client = createInsertMockClient();
+    await createProfile(client, {
+      id: "user-1",
+      companyId: "company-1",
+      departmentId: "dept-1",
+      name: "新規ユーザ",
+    });
+
+    expect(client.from).toHaveBeenCalledWith("profiles");
+  });
+
+  it("エラー時は例外を投げる", async () => {
+    const client = createInsertMockClient({ message: "insert error" });
+
+    await expect(
+      createProfile(client, {
+        id: "user-1",
+        companyId: "company-1",
+        departmentId: "dept-1",
+        name: "新規ユーザ",
+      })
+    ).rejects.toThrow("insert error");
   });
 });

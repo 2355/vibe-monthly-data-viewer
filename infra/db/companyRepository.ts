@@ -7,3 +7,17 @@ export async function getAllCompanies(client: SupabaseClient<Database>) {
   if (error) throw new Error(error.message);
   return data ?? [];
 }
+
+export async function createCompany(
+  client: SupabaseClient<Database>,
+  name: string
+) {
+  const { data, error } = await client
+    .from("companies")
+    .insert({ name })
+    .select("id, name")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}

@@ -14,3 +14,20 @@ export async function getCompanyUser(
   if (error) throw new Error(error.message);
   return data;
 }
+
+export async function createCompanyUser(
+  client: SupabaseClient<Database>,
+  params: {
+    userId: string;
+    companyId: string;
+    role: "admin" | "member";
+  }
+) {
+  const { error } = await client.from("company_users").insert({
+    user_id: params.userId,
+    company_id: params.companyId,
+    role: params.role,
+  });
+
+  if (error) throw new Error(error.message);
+}
