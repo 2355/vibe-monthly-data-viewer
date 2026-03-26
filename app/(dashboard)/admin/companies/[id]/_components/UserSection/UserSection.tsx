@@ -27,7 +27,7 @@ type Props = {
 export function UserSection({ companyId, users, departments }: Props) {
   const [state, formAction, isPending] = useActionState(createUserAction, {
     error: "",
-    password: "",
+    success: false,
   });
 
   return (
@@ -43,6 +43,10 @@ export function UserSection({ companyId, users, departments }: Props) {
         <div className="flex flex-col gap-1">
           <Label htmlFor="userName">名前</Label>
           <Input id="userName" name="name" required />
+        </div>
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="password">パスワード</Label>
+          <Input id="password" name="password" type="password" required autoComplete="new-password" />
         </div>
         <div className="flex gap-4">
           <div className="flex flex-col gap-1">
@@ -78,18 +82,8 @@ export function UserSection({ companyId, users, departments }: Props) {
         {state.error !== "" && (
           <p className="text-sm text-destructive">{state.error}</p>
         )}
-        {state.password !== "" && (
-          <div className="rounded-md border border-green-300 bg-green-50 p-3">
-            <p className="text-sm font-medium text-green-800">
-              ユーザを作成しました。パスワード:
-            </p>
-            <code className="mt-1 block text-sm font-mono text-green-900">
-              {state.password}
-            </code>
-            <p className="mt-1 text-xs text-green-700">
-              このパスワードは再表示できません。必ず控えてください。
-            </p>
-          </div>
+        {state.success && (
+          <p className="text-sm text-green-700">ユーザを作成しました</p>
         )}
       </form>
 

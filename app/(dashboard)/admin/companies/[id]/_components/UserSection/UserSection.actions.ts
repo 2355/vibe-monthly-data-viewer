@@ -5,32 +5,26 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createProfile } from "@/infra/db/profileRepository";
 import { createCompanyUser } from "@/infra/db/companyUserRepository";
 
-function generatePassword(length = 16): string {
-  const chars =
-    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%";
-  const array = new Uint8Array(length);
-  crypto.getRandomValues(array);
-  return Array.from(array, (b) => chars[b % chars.length]).join("");
-}
-
 export async function createUserAction(
-  _prevState: { error: string; password: string },
+  _prevState: { error: string; success: boolean },
   formData: FormData
 ) {
   const companyId = formData.get("companyId") as string;
   const email = formData.get("email") as string;
   const name = formData.get("name") as string;
+  const password = formData.get("password") as string;
   const role = formData.get("role") as "admin" | "member";
   const departmentId = (formData.get("departmentId") as string) || null;
 
-  if (!email?.trim() || !name?.trim()) {
-    return { error: "メールアドレスと名前を入力してください", password: "" };
+  if (!email?.trim() || !name?.trim() || !password) {
+    return {
+      error: "メールアドレス、名前、パスワードを入力してください",
+      success: false,
+    };
   }
 
-  const password = generatePassword();
   const client = createAdminClient();
 
-  // Supabase Auth でユーザ作成
   const { data: authData, error: authError } =
     await client.auth.admin.createUser({
       email: email.trim(),
@@ -39,12 +33,11 @@ export async function createUserAction(
     });
 
   if (authError) {
-    return { error: authError.message, password: "" };
+    return { error: authError.message, success: false };
   }
 
   const userId = authData.user.id;
 
-  // profiles と company_users に INSERT
   await createProfile(client, {
     id: userId,
     companyId,
@@ -59,5 +52,5 @@ export async function createUserAction(
   });
 
   revalidatePath(`/admin/companies/${companyId}`);
-  return { error: "", password };
+  return { error: "", success: true };
 }
