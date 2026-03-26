@@ -47,6 +47,19 @@ export async function createProfile(
   if (error) throw new Error(error.message);
 }
 
+export async function updateProfileDepartment(
+  client: SupabaseClient<Database>,
+  userId: string,
+  departmentId: string | null
+) {
+  const { error } = await client
+    .from("profiles")
+    .update({ department_id: departmentId })
+    .eq("id", userId);
+
+  if (error) throw new Error(error.message);
+}
+
 export async function getProfilesWithRoleByCompany(
   client: SupabaseClient<Database>,
   companyId: string
@@ -54,7 +67,8 @@ export async function getProfilesWithRoleByCompany(
   const { data: profiles, error: profilesError } = await client
     .from("profiles")
     .select("id, name, department_id, departments(name)")
-    .eq("company_id", companyId);
+    .eq("company_id", companyId)
+    .order("id", { ascending: true });
 
   if (profilesError) throw new Error(profilesError.message);
 
@@ -73,6 +87,7 @@ export async function getProfilesWithRoleByCompany(
     id: row.id,
     name: row.name,
     role: roleMap.get(row.id) ?? "unknown",
+    department_id: row.department_id,
     department_name:
       (row.departments as unknown as { name: string })?.name ?? null,
   }));

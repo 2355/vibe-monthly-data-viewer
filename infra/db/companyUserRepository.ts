@@ -31,3 +31,18 @@ export async function createCompanyUser(
 
   if (error) throw new Error(error.message);
 }
+
+export async function updateCompanyUserRole(
+  client: SupabaseClient<Database>,
+  userId: string,
+  companyId: string,
+  role: "admin" | "member"
+) {
+  const { error } = await client
+    .from("company_users")
+    .update({ role })
+    .eq("user_id", userId)
+    .eq("company_id", companyId);
+
+  if (error) throw new Error(error.message);
+}

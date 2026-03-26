@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createProfile } from "@/infra/db/profileRepository";
-import { createCompanyUser } from "@/infra/db/companyUserRepository";
+import { createProfile, updateProfileDepartment } from "@/infra/db/profileRepository";
+import { createCompanyUser, updateCompanyUserRole } from "@/infra/db/companyUserRepository";
 
 export async function createUserAction(
   _prevState: { error: string; success: boolean },
@@ -53,4 +53,26 @@ export async function createUserAction(
 
   revalidatePath(`/admin/companies/${companyId}`);
   return { error: "", success: true };
+}
+
+export async function updateUserRoleAction(formData: FormData) {
+  const userId = formData.get("userId") as string;
+  const companyId = formData.get("companyId") as string;
+  const role = formData.get("role") as "admin" | "member";
+
+  const client = createAdminClient();
+  await updateCompanyUserRole(client, userId, companyId, role);
+
+  revalidatePath(`/admin/companies/${companyId}`);
+}
+
+export async function updateUserDepartmentAction(formData: FormData) {
+  const userId = formData.get("userId") as string;
+  const companyId = formData.get("companyId") as string;
+  const departmentId = (formData.get("departmentId") as string) || null;
+
+  const client = createAdminClient();
+  await updateProfileDepartment(client, userId, departmentId);
+
+  revalidatePath(`/admin/companies/${companyId}`);
 }

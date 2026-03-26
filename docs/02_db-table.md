@@ -264,6 +264,30 @@ create policy "system_admin can create company_users"
         and cu.role = 'system_admin'
     )
   );
+
+-- ======================
+-- 管理画面用 UPDATE ポリシー（system_admin のみ）
+-- ======================
+
+create policy "system_admin can update company_users"
+  on company_users for update
+  using (
+    exists (
+      select 1 from company_users cu
+      where cu.user_id = auth.uid()
+        and cu.role = 'system_admin'
+    )
+  );
+
+create policy "system_admin can update profiles"
+  on profiles for update
+  using (
+    exists (
+      select 1 from company_users
+      where company_users.user_id = auth.uid()
+        and company_users.role = 'system_admin'
+    )
+  );
 ```
 
 # ポイント
